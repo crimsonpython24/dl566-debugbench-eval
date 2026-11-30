@@ -1,0 +1,439 @@
+[gen] 225 tasks -> /home/exouser/dl566-debugbench-eval/runs/debugbench_test_planner_programmer_tester_olmoe_k16 (demo: debugbench-2915)
+[gen] debugbench | /home/exouser/EMO/out/olmoe_hep_k16 | mode=planner_programmer_tester | 225 to do, 0 already done
+[gen] debugbench planner pass: 225 prompts
+/home/exouser/miniconda3/envs/emo/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[gen] debugbench planner 8/225  batch=8  45.5s  56.4 tok/s
+[gen] debugbench planner 16/225  batch=8  0.6s  25.9 tok/s
+[gen] debugbench planner 24/225  batch=8  0.6s  26.7 tok/s
+[gen] debugbench planner 32/225  batch=8  44.1s  81.4 tok/s
+[gen] debugbench planner 40/225  batch=8  39.7s  103.2 tok/s
+[gen] debugbench planner 48/225  batch=8  45.7s  24.1 tok/s
+[gen] debugbench planner 56/225  batch=8  45.4s  23.8 tok/s
+[gen] debugbench planner 64/225  batch=8  3.0s  33.8 tok/s
+[gen] debugbench planner 72/225  batch=8  0.6s  27.0 tok/s
+[gen] debugbench planner 80/225  batch=8  0.9s  29.3 tok/s
+[gen] debugbench planner 88/225  batch=8  1.5s  28.5 tok/s
+[gen] debugbench planner 96/225  batch=8  0.6s  26.6 tok/s
+[gen] debugbench planner 104/225  batch=8  0.6s  27.3 tok/s
+[gen] debugbench planner 112/225  batch=8  1.5s  46.7 tok/s
+[gen] debugbench planner 120/225  batch=8  1.1s  65.9 tok/s
+[gen] debugbench planner 128/225  batch=8  1.2s  26.0 tok/s
+[gen] debugbench planner 136/225  batch=8  0.6s  27.9 tok/s
+[gen] debugbench planner 144/225  batch=8  0.6s  28.0 tok/s
+[gen] debugbench planner 152/225  batch=8  1.2s  52.0 tok/s
+[gen] debugbench planner 160/225  batch=8  0.8s  50.6 tok/s
+[gen] debugbench planner 168/225  batch=8  0.8s  50.5 tok/s
+[gen] debugbench planner 176/225  batch=8  0.8s  50.6 tok/s
+[gen] debugbench planner 184/225  batch=8  0.8s  37.7 tok/s
+[gen] debugbench planner 192/225  batch=8  0.6s  28.2 tok/s
+[gen] debugbench planner 200/225  batch=8  0.6s  27.3 tok/s
+[gen] debugbench planner 208/225  batch=8  0.6s  28.2 tok/s
+[gen] debugbench planner 216/225  batch=8  0.6s  28.4 tok/s
+[gen] debugbench planner 224/225  batch=8  0.6s  28.3 tok/s
+[gen] debugbench planner 225/225  batch=1  0.6s  3.5 tok/s
+[gen] debugbench programmer pass: 225 prompts
+[gen] debugbench programmer 8/225  batch=8  92.8s  88.3 tok/s
+[gen] debugbench programmer 16/225  batch=8  83.2s  98.5 tok/s
+[gen] debugbench programmer 24/225  batch=8  86.5s  94.7 tok/s
+[gen] debugbench programmer 32/225  batch=8  77.7s  105.4 tok/s
+[gen] debugbench programmer 40/225  batch=8  86.5s  94.7 tok/s
+[gen] debugbench programmer 48/225  batch=8  85.9s  95.3 tok/s
+[gen] debugbench programmer 56/225  batch=8  91.7s  89.4 tok/s
+[gen] debugbench programmer 64/225  batch=8  90.5s  90.5 tok/s
+[gen] debugbench programmer 72/225  batch=8  91.9s  89.1 tok/s
+[gen] debugbench programmer 80/225  batch=8  92.3s  88.8 tok/s
+[gen] debugbench programmer 88/225  batch=8  85.9s  95.4 tok/s
+[gen] debugbench programmer 96/225  batch=8  85.2s  96.1 tok/s
+[gen] debugbench programmer 104/225  batch=8  86.2s  95.1 tok/s
+[gen] debugbench programmer 112/225  batch=8  90.2s  90.8 tok/s
+[gen] debugbench programmer 120/225  batch=8  77.8s  105.3 tok/s
+[gen] debugbench programmer 128/225  batch=8  87.3s  93.8 tok/s
+[gen] debugbench programmer 136/225  batch=8  86.6s  94.6 tok/s
+[gen] debugbench programmer 144/225  batch=8  86.9s  94.2 tok/s
+[gen] debugbench programmer 152/225  batch=8  86.3s  94.9 tok/s
+[gen] debugbench programmer 160/225  batch=8  78.4s  104.5 tok/s
+[gen] debugbench programmer 168/225  batch=8  78.5s  104.4 tok/s
+[gen] debugbench programmer 176/225  batch=8  87.0s  94.1 tok/s
+[gen] debugbench programmer 184/225  batch=8  89.6s  91.4 tok/s
+[gen] debugbench programmer 192/225  batch=8  93.6s  87.5 tok/s
+[gen] debugbench programmer 200/225  batch=8  85.3s  96.1 tok/s
+[gen] debugbench programmer 208/225  batch=8  89.9s  91.1 tok/s
+[gen] debugbench programmer 216/225  batch=8  78.1s  104.9 tok/s
+[gen] debugbench programmer 224/225  batch=8  78.0s  105.0 tok/s
+[gen] debugbench programmer 225/225  batch=1  76.6s  13.4 tok/s
+[gen] debugbench tester_issues pass: 225 prompts
+[gen] debugbench tester_issues 8/225  batch=8  0.8s  20.2 tok/s
+[gen] debugbench tester_issues 16/225  batch=8  0.8s  19.4 tok/s
+[gen] debugbench tester_issues 24/225  batch=8  0.8s  20.6 tok/s
+[gen] debugbench tester_issues 32/225  batch=8  0.7s  21.7 tok/s
+[gen] debugbench tester_issues 40/225  batch=8  17.9s  64.7 tok/s
+[gen] debugbench tester_issues 48/225  batch=8  17.7s  11.6 tok/s
+[gen] debugbench tester_issues 56/225  batch=8  17.6s  65.5 tok/s
+[gen] debugbench tester_issues 64/225  batch=8  18.3s  13.8 tok/s
+[gen] debugbench tester_issues 72/225  batch=8  17.5s  22.6 tok/s
+[gen] debugbench tester_issues 80/225  batch=8  17.6s  11.7 tok/s
+[gen] debugbench tester_issues 88/225  batch=8  0.8s  19.9 tok/s
+[gen] debugbench tester_issues 96/225  batch=8  18.1s  23.9 tok/s
+[gen] debugbench tester_issues 104/225  batch=8  17.0s  56.5 tok/s
+[gen] debugbench tester_issues 112/225  batch=8  15.4s  99.6 tok/s
+[gen] debugbench tester_issues 120/225  batch=8  17.0s  79.2 tok/s
+[gen] debugbench tester_issues 128/225  batch=8  17.8s  54.4 tok/s
+[gen] debugbench tester_issues 136/225  batch=8  17.6s  33.2 tok/s
+[gen] debugbench tester_issues 144/225  batch=8  17.7s  86.8 tok/s
+[gen] debugbench tester_issues 152/225  batch=8  16.7s  46.3 tok/s
+[gen] debugbench tester_issues 160/225  batch=8  18.0s  32.4 tok/s
+[gen] debugbench tester_issues 168/225  batch=8  18.4s  62.7 tok/s
+[gen] debugbench tester_issues 176/225  batch=8  18.2s  32.2 tok/s
+[gen] debugbench tester_issues 184/225  batch=8  17.5s  12.6 tok/s
+[gen] debugbench tester_issues 192/225  batch=8  0.8s  19.6 tok/s
+[gen] debugbench tester_issues 200/225  batch=8  0.7s  21.7 tok/s
+[gen] debugbench tester_issues 208/225  batch=8  0.7s  21.8 tok/s
+[gen] debugbench tester_issues 216/225  batch=8  0.8s  20.2 tok/s
+[gen] debugbench tester_issues 224/225  batch=8  17.8s  11.6 tok/s
+[gen] debugbench tester_issues 225/225  batch=1  4.2s  12.1 tok/s
+[gen] debugbench tester pass: 225 prompts
+[gen] debugbench tester 8/225  batch=8  0.8s  20.5 tok/s
+[gen] debugbench tester 16/225  batch=8  0.9s  26.6 tok/s
+[gen] debugbench tester 24/225  batch=8  16.7s  47.6 tok/s
+[gen] debugbench tester 32/225  batch=8  17.3s  56.1 tok/s
+[gen] debugbench tester 40/225  batch=8  0.8s  28.7 tok/s
+[gen] debugbench tester 48/225  batch=8  1.2s  23.3 tok/s
+[gen] debugbench tester 56/225  batch=8  18.0s  43.2 tok/s
+[gen] debugbench tester 64/225  batch=8  0.9s  25.8 tok/s
+[gen] debugbench tester 72/225  batch=8  0.9s  27.0 tok/s
+[gen] debugbench tester 80/225  batch=8  15.4s  99.8 tok/s
+[gen] debugbench tester 88/225  batch=8  18.3s  12.0 tok/s
+[gen] debugbench tester 96/225  batch=8  17.7s  12.7 tok/s
+[gen] debugbench tester 104/225  batch=8  17.7s  44.0 tok/s
+[gen] debugbench tester 112/225  batch=8  16.9s  57.7 tok/s
+[gen] debugbench tester 120/225  batch=8  17.5s  12.2 tok/s
+[gen] debugbench tester 128/225  batch=8  17.8s  44.4 tok/s
+[gen] debugbench tester 136/225  batch=8  1.8s  20.4 tok/s
+[gen] debugbench tester 144/225  batch=8  2.4s  24.6 tok/s
+[gen] debugbench tester 152/225  batch=8  19.8s  11.8 tok/s
+[gen] debugbench tester 160/225  batch=8  17.6s  33.6 tok/s
+[gen] debugbench tester 168/225  batch=8  17.6s  12.1 tok/s
+[gen] debugbench tester 176/225  batch=8  19.4s  49.9 tok/s
+[gen] debugbench tester 184/225  batch=8  17.6s  12.1 tok/s
+[gen] debugbench tester 192/225  batch=8  0.9s  26.0 tok/s
+[gen] debugbench tester 200/225  batch=8  0.9s  26.5 tok/s
+[gen] debugbench tester 208/225  batch=8  0.9s  26.4 tok/s
+[gen] debugbench tester 216/225  batch=8  17.5s  44.6 tok/s
+[gen] debugbench tester 224/225  batch=8  18.8s  11.4 tok/s
+[gen] debugbench tester 225/225  batch=1  15.4s  12.5 tok/s
+[eval] debugbench: 225 generations to score (0 already scored)
+[eval] debugbench 1/225  pass=0 (0.0%)  debugbench-3902  syntax_error  elapsed=0s  eta=19s
+[eval] debugbench 2/225  pass=0 (0.0%)  debugbench-3689  syntax_error  elapsed=0s  eta=9s
+[eval] debugbench 3/225  pass=0 (0.0%)  debugbench-4181  syntax_error  elapsed=0s  eta=7s
+[eval] debugbench 4/225  pass=0 (0.0%)  debugbench-3935  syntax_error  elapsed=0s  eta=5s
+[eval] debugbench 5/225  pass=0 (0.0%)  debugbench-3471  syntax_error  elapsed=0s  eta=4s
+[eval] debugbench 6/225  pass=0 (0.0%)  debugbench-3926  syntax_error  elapsed=0s  eta=3s
+[eval] debugbench 7/225  pass=0 (0.0%)  debugbench-3585  syntax_error  elapsed=0s  eta=4s
+[eval] debugbench 8/225  pass=0 (0.0%)  debugbench-3351  syntax_error  elapsed=0s  eta=3s
+[eval] debugbench 9/225  pass=0 (0.0%)  debugbench-3567  syntax_error  elapsed=0s  eta=3s
+[eval] debugbench 10/225  pass=0 (0.0%)  debugbench-3959  syntax_error  elapsed=0s  eta=3s
+[eval] debugbench 11/225  pass=0 (0.0%)  debugbench-4016  syntax_error  elapsed=0s  eta=3s
+[eval] debugbench 12/225  pass=0 (0.0%)  debugbench-3539  syntax_error  elapsed=0s  eta=3s
+[eval] debugbench 13/225  pass=0 (0.0%)  debugbench-4143  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 14/225  pass=0 (0.0%)  debugbench-3555  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 15/225  pass=0 (0.0%)  debugbench-4123  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 16/225  pass=0 (0.0%)  debugbench-4041  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 17/225  pass=0 (0.0%)  debugbench-2858  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 18/225  pass=0 (0.0%)  debugbench-3192  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 19/225  pass=0 (0.0%)  debugbench-4150  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 20/225  pass=0 (0.0%)  debugbench-3388  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 21/225  pass=0 (0.0%)  debugbench-3283  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 22/225  pass=0 (0.0%)  debugbench-3530  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 23/225  pass=0 (0.0%)  debugbench-2926  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 24/225  pass=0 (0.0%)  debugbench-2842  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 25/225  pass=0 (0.0%)  debugbench-3448  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 26/225  pass=0 (0.0%)  debugbench-3350  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 27/225  pass=0 (0.0%)  debugbench-3331  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 28/225  pass=0 (0.0%)  debugbench-3412  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 29/225  pass=0 (0.0%)  debugbench-3572  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 30/225  pass=0 (0.0%)  debugbench-3215  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 31/225  pass=0 (0.0%)  debugbench-3751  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 32/225  pass=0 (0.0%)  debugbench-3157  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 33/225  pass=0 (0.0%)  debugbench-3947  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 34/225  pass=0 (0.0%)  debugbench-3815  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 35/225  pass=0 (0.0%)  debugbench-4220  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 36/225  pass=0 (0.0%)  debugbench-4076  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 37/225  pass=0 (0.0%)  debugbench-3061  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 38/225  pass=0 (0.0%)  debugbench-4159  syntax_error  elapsed=0s  eta=2s
+[eval] debugbench 39/225  pass=0 (0.0%)  debugbench-3898  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 40/225  pass=0 (0.0%)  debugbench-2881  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 41/225  pass=0 (0.0%)  debugbench-2862  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 42/225  pass=0 (0.0%)  debugbench-3024  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 43/225  pass=0 (0.0%)  debugbench-3142  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 44/225  pass=0 (0.0%)  debugbench-3519  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 45/225  pass=0 (0.0%)  debugbench-3201  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 46/225  pass=0 (0.0%)  debugbench-3439  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 47/225  pass=0 (0.0%)  debugbench-3336  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 48/225  pass=0 (0.0%)  debugbench-4211  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 49/225  pass=0 (0.0%)  debugbench-3036  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 50/225  pass=0 (0.0%)  debugbench-2932  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 51/225  pass=0 (0.0%)  debugbench-2869  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 52/225  pass=0 (0.0%)  debugbench-2840  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 53/225  pass=0 (0.0%)  debugbench-3000  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 54/225  pass=0 (0.0%)  debugbench-3135  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 55/225  pass=0 (0.0%)  debugbench-3208  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 56/225  pass=0 (0.0%)  debugbench-3688  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 57/225  pass=0 (0.0%)  debugbench-3371  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 58/225  pass=0 (0.0%)  debugbench-3867  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 59/225  pass=0 (0.0%)  debugbench-3012  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 60/225  pass=0 (0.0%)  debugbench-3147  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 61/225  pass=0 (0.0%)  debugbench-3232  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 62/225  pass=0 (0.0%)  debugbench-2917  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 63/225  pass=0 (0.0%)  debugbench-3744  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 64/225  pass=0 (0.0%)  debugbench-3985  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 65/225  pass=0 (0.0%)  debugbench-3477  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 66/225  pass=0 (0.0%)  debugbench-4073  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 67/225  pass=0 (0.0%)  debugbench-2985  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 68/225  pass=0 (0.0%)  debugbench-3423  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 69/225  pass=0 (0.0%)  debugbench-2870  syntax_error  elapsed=0s  eta=1s
+[eval] debugbench 70/225  pass=0 (0.0%)  debugbench-2964  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 71/225  pass=0 (0.0%)  debugbench-2875  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 72/225  pass=0 (0.0%)  debugbench-4244  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 73/225  pass=0 (0.0%)  debugbench-3464  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 74/225  pass=0 (0.0%)  debugbench-3873  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 75/225  pass=0 (0.0%)  debugbench-3048  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 76/225  pass=0 (0.0%)  debugbench-2921  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 77/225  pass=0 (0.0%)  debugbench-3411  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 78/225  pass=0 (0.0%)  debugbench-2991  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 79/225  pass=0 (0.0%)  debugbench-3126  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 80/225  pass=0 (0.0%)  debugbench-4227  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 81/225  pass=0 (0.0%)  debugbench-3137  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 82/225  pass=0 (0.0%)  debugbench-3828  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 83/225  pass=0 (0.0%)  debugbench-2956  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 84/225  pass=0 (0.0%)  debugbench-3304  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 85/225  pass=0 (0.0%)  debugbench-4179  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 86/225  pass=0 (0.0%)  debugbench-3181  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 87/225  pass=0 (0.0%)  debugbench-3222  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 88/225  pass=0 (0.0%)  debugbench-3705  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 89/225  pass=0 (0.0%)  debugbench-2976  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 90/225  pass=0 (0.0%)  debugbench-3393  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 91/225  pass=0 (0.0%)  debugbench-3325  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 92/225  pass=0 (0.0%)  debugbench-4231  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 93/225  pass=0 (0.0%)  debugbench-3858  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 94/225  pass=0 (0.0%)  debugbench-4018  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 95/225  pass=0 (0.0%)  debugbench-3098  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 96/225  pass=0 (0.0%)  debugbench-4047  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 97/225  pass=0 (0.0%)  debugbench-3863  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 98/225  pass=0 (0.0%)  debugbench-4177  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 99/225  pass=0 (0.0%)  debugbench-4149  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 100/225  pass=0 (0.0%)  debugbench-3009  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 101/225  pass=0 (0.0%)  debugbench-3901  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 102/225  pass=0 (0.0%)  debugbench-3916  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 103/225  pass=0 (0.0%)  debugbench-2978  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 104/225  pass=0 (0.0%)  debugbench-4139  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 105/225  pass=0 (0.0%)  debugbench-4213  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 106/225  pass=0 (0.0%)  debugbench-4030  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 107/225  pass=0 (0.0%)  debugbench-3270  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 108/225  pass=0 (0.0%)  debugbench-3155  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 109/225  pass=0 (0.0%)  debugbench-3136  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 110/225  pass=0 (0.0%)  debugbench-3566  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 111/225  pass=0 (0.0%)  debugbench-3507  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 112/225  pass=0 (0.0%)  debugbench-3702  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 113/225  pass=0 (0.0%)  debugbench-3696  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 114/225  pass=0 (0.0%)  debugbench-3634  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 115/225  pass=0 (0.0%)  debugbench-3728  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 116/225  pass=0 (0.0%)  debugbench-3778  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 117/225  pass=0 (0.0%)  debugbench-3980  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 118/225  pass=0 (0.0%)  debugbench-2939  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 119/225  pass=0 (0.0%)  debugbench-4163  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 120/225  pass=0 (0.0%)  debugbench-4110  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 121/225  pass=0 (0.0%)  debugbench-3438  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 122/225  pass=0 (0.0%)  debugbench-4067  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 123/225  pass=0 (0.0%)  debugbench-3822  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 124/225  pass=0 (0.0%)  debugbench-3029  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 125/225  pass=0 (0.0%)  debugbench-3399  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 126/225  pass=0 (0.0%)  debugbench-3461  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 127/225  pass=0 (0.0%)  debugbench-2965  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 128/225  pass=0 (0.0%)  debugbench-4024  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 129/225  pass=0 (0.0%)  debugbench-3487  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 130/225  pass=0 (0.0%)  debugbench-3022  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 131/225  pass=0 (0.0%)  debugbench-3027  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 132/225  pass=0 (0.0%)  debugbench-4222  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 133/225  pass=0 (0.0%)  debugbench-3245  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 134/225  pass=0 (0.0%)  debugbench-3229  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 135/225  pass=0 (0.0%)  debugbench-3258  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 136/225  pass=0 (0.0%)  debugbench-2968  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 137/225  pass=0 (0.0%)  debugbench-3249  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 138/225  pass=0 (0.0%)  debugbench-3768  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 139/225  pass=0 (0.0%)  debugbench-3831  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 140/225  pass=0 (0.0%)  debugbench-3996  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 141/225  pass=0 (0.0%)  debugbench-4173  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 142/225  pass=0 (0.0%)  debugbench-2982  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 143/225  pass=0 (0.0%)  debugbench-3359  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 144/225  pass=0 (0.0%)  debugbench-3074  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 145/225  pass=0 (0.0%)  debugbench-3442  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 146/225  pass=0 (0.0%)  debugbench-3426  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 147/225  pass=0 (0.0%)  debugbench-3281  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 148/225  pass=0 (0.0%)  debugbench-3546  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 149/225  pass=0 (0.0%)  debugbench-3475  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 150/225  pass=0 (0.0%)  debugbench-3300  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 151/225  pass=0 (0.0%)  debugbench-3613  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 152/225  pass=0 (0.0%)  debugbench-3590  syntax_error  elapsed=1s  eta=1s
+[eval] debugbench 153/225  pass=0 (0.0%)  debugbench-3568  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 154/225  pass=0 (0.0%)  debugbench-3551  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 155/225  pass=0 (0.0%)  debugbench-3576  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 156/225  pass=0 (0.0%)  debugbench-3640  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 157/225  pass=0 (0.0%)  debugbench-3603  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 158/225  pass=0 (0.0%)  debugbench-3678  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 159/225  pass=0 (0.0%)  debugbench-3664  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 160/225  pass=0 (0.0%)  debugbench-3658  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 161/225  pass=0 (0.0%)  debugbench-3652  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 162/225  pass=0 (0.0%)  debugbench-3714  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 163/225  pass=0 (0.0%)  debugbench-3753  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 164/225  pass=0 (0.0%)  debugbench-3829  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 165/225  pass=0 (0.0%)  debugbench-3850  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 166/225  pass=0 (0.0%)  debugbench-3732  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 167/225  pass=0 (0.0%)  debugbench-3773  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 168/225  pass=0 (0.0%)  debugbench-3787  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 169/225  pass=0 (0.0%)  debugbench-4013  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 170/225  pass=0 (0.0%)  debugbench-4078  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 171/225  pass=0 (0.0%)  debugbench-4230  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 172/225  pass=0 (0.0%)  debugbench-3872  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 173/225  pass=0 (0.0%)  debugbench-3931  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 174/225  pass=0 (0.0%)  debugbench-2919  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 175/225  pass=0 (0.0%)  debugbench-3302  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 176/225  pass=0 (0.0%)  debugbench-3998  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 177/225  pass=0 (0.0%)  debugbench-3047  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 178/225  pass=0 (0.0%)  debugbench-3805  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 179/225  pass=0 (0.0%)  debugbench-4191  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 180/225  pass=0 (0.0%)  debugbench-4010  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 181/225  pass=0 (0.0%)  debugbench-3154  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 182/225  pass=0 (0.0%)  debugbench-3451  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 183/225  pass=0 (0.0%)  debugbench-3511  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 184/225  pass=0 (0.0%)  debugbench-3085  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 185/225  pass=0 (0.0%)  debugbench-4167  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 186/225  pass=0 (0.0%)  debugbench-3133  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 187/225  pass=0 (0.0%)  debugbench-3895  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 188/225  pass=0 (0.0%)  debugbench-2874  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 189/225  pass=0 (0.0%)  debugbench-3017  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 190/225  pass=0 (0.0%)  debugbench-3476  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 191/225  pass=0 (0.0%)  debugbench-3363  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 192/225  pass=0 (0.0%)  debugbench-4145  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 193/225  pass=0 (0.0%)  debugbench-3099  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 194/225  pass=0 (0.0%)  debugbench-2986  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 195/225  pass=0 (0.0%)  debugbench-3368  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 196/225  pass=0 (0.0%)  debugbench-3505  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 197/225  pass=0 (0.0%)  debugbench-3666  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 198/225  pass=0 (0.0%)  debugbench-3342  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 199/225  pass=0 (0.0%)  debugbench-3906  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 200/225  pass=0 (0.0%)  debugbench-3141  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 201/225  pass=0 (0.0%)  debugbench-4019  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 202/225  pass=0 (0.0%)  debugbench-2857  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 203/225  pass=0 (0.0%)  debugbench-3977  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 204/225  pass=0 (0.0%)  debugbench-3915  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 205/225  pass=0 (0.0%)  debugbench-4095  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 206/225  pass=0 (0.0%)  debugbench-3033  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 207/225  pass=0 (0.0%)  debugbench-3203  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 208/225  pass=0 (0.0%)  debugbench-3503  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 209/225  pass=0 (0.0%)  debugbench-2891  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 210/225  pass=0 (0.0%)  debugbench-3345  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 211/225  pass=0 (0.0%)  debugbench-2871  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 212/225  pass=0 (0.0%)  debugbench-2897  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 213/225  pass=0 (0.0%)  debugbench-3569  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 214/225  pass=0 (0.0%)  debugbench-3660  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 215/225  pass=0 (0.0%)  debugbench-3289  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 216/225  pass=0 (0.0%)  debugbench-3665  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 217/225  pass=0 (0.0%)  debugbench-3740  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 218/225  pass=0 (0.0%)  debugbench-3293  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 219/225  pass=0 (0.0%)  debugbench-3905  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 220/225  pass=0 (0.0%)  debugbench-3745  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 221/225  pass=0 (0.0%)  debugbench-3929  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 222/225  pass=0 (0.0%)  debugbench-3930  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 223/225  pass=0 (0.0%)  debugbench-4042  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 224/225  pass=0 (0.0%)  debugbench-3937  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench 225/225  pass=0 (0.0%)  debugbench-4250  syntax_error  elapsed=1s  eta=0s
+[eval] debugbench done  225/225  pass=0 (0.0%)  1s
+[eval] tester of fixes: 225 test sets to judge (0 already judged)
+# debugbench_test_planner_programmer_tester_olmoe_k16
+
+- dataset: **debugbench**, split: **test**, mode: **planner_programmer_tester**
+- model: `/home/exouser/EMO/out/olmoe_hep_k16` (hf), samples/task: 1, temperature: 0.0
+- tasks scored: 225 (evaluable tasks only)
+
+| metric | value |
+|---|---|
+| pass@1 | 0.00% |
+| output identical to buggy code | 0.00% |
+| hit max_new_tokens | 100.00% |
+| mean plan length (chars) | 87 |
+
+**Outcome counts:** syntax_error 225
+
+## Tester
+
+The Tester wrote issues and test cases for the Programmer's program. Nothing was repaired afterwards, so they do not change pass@1. The expected outputs are predictions, judged here with the reference solution.
+
+Issues: 225 written, 142 empty, mean length 149 chars.
+
+| test blocks written | count |
+|---|---|
+| all | 975 |
+| copy of an example shown in the prompt | 0 |
+| not parseable as a test | 975 |
+| repeat of an earlier block, or past the 3-test cap | 0 |
+| **new tests kept** | **0** |
+| ... expected output correct | 0 |
+| ... expected output wrong | 0 |
+| ... reference crashes on the input | 0 |
+| ... the program passes, as written | 0 |
+| ... expected output correct and the program passes | 0 |
+
+| Tester prompts | count |
+|---|---|
+| all | 225 |
+| no program to test | 0 |
+| with at least one new test | 0 |
+| with at least one correct new test | 0 |
+
+| Tester's verdict on the program | program passes the scoring tests | program fails them |
+|---|---|---|
+| accepts (the program passes every new test) | 0 | 0 |
+| rejects (the program fails a new test) | 0 | 0 |
+| none (no new test) | 0 | 225 |
+
+## By category
+
+| category | tasks | pass@1 |
+|---|---|---|
+| logic error | 28 | 0.00% |
+| multiple error | 111 | 0.00% |
+| reference error | 37 | 0.00% |
+| syntax error | 49 | 0.00% |
+
+## By subtype
+
+| subtype | tasks | pass@1 |
+|---|---|---|
+| condition error | 7 | 0.00% |
+| double | 37 | 0.00% |
+| faulty indexing | 11 | 0.00% |
+| illegal comment | 10 | 0.00% |
+| illegal indentation | 11 | 0.00% |
+| illegal keywords | 6 | 0.00% |
+| missing colons | 4 | 0.00% |
+| misused == or = | 11 | 0.00% |
+| operation error | 11 | 0.00% |
+| other error | 2 | 0.00% |
+| quadruple | 37 | 0.00% |
+| triple | 37 | 0.00% |
+| unclosed parentheses | 3 | 0.00% |
+| unclosed string | 10 | 0.00% |
+| undefined methods | 10 | 0.00% |
+| undefined objects | 10 | 0.00% |
+| variable error | 8 | 0.00% |
+
+## By level
+
+| level | tasks | pass@1 |
+|---|---|---|
+| easy | 30 | 0.00% |
+| hard | 82 | 0.00% |
+| medium | 113 | 0.00% |
+
+
