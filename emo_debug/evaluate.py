@@ -274,6 +274,9 @@ def tester_of_fixes_summary(run_dir):
     verdicts = {
         verdict: {"fix_passes": 0, "fix_fails": 0} for verdict in TESTER_VERDICTS
     }
+    issues = [
+        test_set["issues"] for test_set in written_test_sets if "issues" in test_set
+    ]
     for test_set in written_test_sets:
         scores = scores_by_key.get(key_of(test_set), {})
         tests.update(test_set.get("counts") or {})
@@ -292,6 +295,11 @@ def tester_of_fixes_summary(run_dir):
         "tests": {name: tests.get(name, 0) for name in TESTS_OF_FIX_COUNTS},
         "prompts": dict(prompts),
         "verdicts": verdicts,
+        "issues": {
+            "written": len(issues),
+            "empty": sum(not text.strip() for text in issues),
+            "mean_chars": round(sum(map(len, issues)) / max(1, len(issues)), 1),
+        },
     }
 
 
@@ -483,11 +491,16 @@ def tester_of_fixes_section_lines(tester):
     tests, prompts, verdicts = tester["tests"], tester["prompts"], tester["verdicts"]
     return (
         [
-            "## Tester (after the fix)",
+            "## Tester",
             "",
-            "The Tester wrote these tests for the Programmer's fix. Nothing was "
-            "repaired afterwards, so they do not change pass@1. Their expected "
-            "outputs are predictions, judged here with the reference solution.",
+            "The Tester wrote issues and test cases for the Programmer's program. "
+            "Nothing was repaired afterwards, so they do not change pass@1. The "
+            "expected outputs are predictions, judged here with the reference "
+            "solution.",
+            "",
+            f"Issues: {tester['issues']['written']} written, "
+            f"{tester['issues']['empty']} empty, "
+            f"mean length {tester['issues']['mean_chars']:.0f} chars.",
             "",
         ]
         + table_lines(
@@ -504,9 +517,9 @@ def tester_of_fixes_section_lines(tester):
                 ("... expected output correct", tests["valid"]),
                 ("... expected output wrong", tests["wrong_expected"]),
                 ("... reference crashes on the input", tests["bad_input"]),
-                ("... the fix passes, as written", tests["fix_passes"]),
+                ("... the program passes, as written", tests["fix_passes"]),
                 (
-                    "... expected output correct and the fix passes",
+                    "... expected output correct and the program passes",
                     tests["valid_fix_passes"],
                 ),
             ],
@@ -524,18 +537,18 @@ def tester_of_fixes_section_lines(tester):
         + [""]
         + table_lines(
             (
-                "Tester's verdict on the fix",
-                "fix passes the scoring tests",
-                "fix fails them",
+                "Tester's verdict on the program",
+                "program passes the scoring tests",
+                "program fails them",
             ),
             [
                 (
-                    "accepts (the fix passes every new test)",
+                    "accepts (the program passes every new test)",
                     verdicts["accepts"]["fix_passes"],
                     verdicts["accepts"]["fix_fails"],
                 ),
                 (
-                    "rejects (the fix fails a new test)",
+                    "rejects (the program fails a new test)",
                     verdicts["rejects"]["fix_passes"],
                     verdicts["rejects"]["fix_fails"],
                 ),

@@ -14,6 +14,7 @@ from emo_debug.debugbench import (
     parse_written_tests,
     score_tests_of_fix,
     score_written_tests,
+    starter_code,
 )
 from emo_debug.execute import run_lc, run_limited
 
@@ -298,36 +299,32 @@ def test_tester_prompts_keep_other_modes_unchanged():
 
 def test_planner_programmer_tester_prompts():
     task = dict(ADDITION_TASK, language="python3", question="Add two numbers.")
-    demo = dict(task, bug_explanation="The sum is dropped for large x.")
+    starter = starter_code(task)
+    assert starter == "class Solution:\n    def add(self, x: int, y: int) -> int:\n"
+    program = starter + "        return x + y"
 
-    planner_prompt = prompts.planner_prompt(task, demo)
-    assert planner_prompt.endswith("### Buggy code\n```python\n" + task[
-        "buggy_code"
-    ].strip("\n") + "\n```\n\n### Plan\n"), planner_prompt
-    assert planner_prompt.count("### Problem") == 1
-    assert prompts.extract_plan("1. Keep the sum.\n\n### Fixed code") == (
-        "1. Keep the sum."
-    )
+    planner_prompt = prompts.planner_prompt(task)
+    assert planner_prompt.endswith("Input: a = 5, b = 5\nOutput: 10\n\n### Plan\n")
+    assert prompts.extract_plan("Add them.\n\n### Solution") == "Add them."
 
-    programmer_prompt = prompts.fixer_prompt(
-        task, demo, plan="1. Keep the sum.", demo_plan=demo["bug_explanation"]
-    )
-    assert programmer_prompt.count("### Plan\n") == 2
+    programmer_prompt = prompts.programmer_prompt(task, "Add them.", starter)
     assert programmer_prompt.endswith(
-        "### Plan\n1. Keep the sum.\n\n### Fixed code\n```python\n"
+        "### Plan\nAdd them.\n\n### Solution\n```python\n" + starter
     ), programmer_prompt
-    assert "### Plan" not in prompts.fixer_prompt(task, demo)
 
-    fix = "class Solution:\n    def add(self, x, y):\n        return x + y\n"
-    tester_prompt = prompts.tester_of_fix_prompt(task, fix, demo)
-    assert tester_prompt.endswith(
-        "### Solution\n```python\n" + fix.strip("\n") + "\n```\n\n"
-        "### Additional test cases\nInput:"
-    ), tester_prompt
-    assert "contains bugs" not in tester_prompt
-    assert "x < 7" not in tester_prompt
-    assert tester_prompt.count("Input: a = 5, b = 5\nOutput: 10") == 2
-    assert tester_prompt.count("### Examples\nInput: a = 1") == 2
+    issues_prompt = prompts.tester_issues_prompt(task, program)
+    assert issues_prompt.endswith(
+        "### Solution\n```python\n" + program + "\n```\n\n### Issues\n"
+    ), issues_prompt
+    cases_prompt = prompts.tester_cases_prompt(task, program, "None found.\n")
+    assert cases_prompt == (
+        issues_prompt + "None found.\n\n### Additional test cases\nInput:"
+    )
+    assert "### Plan" not in cases_prompt
+
+    for prompt in (planner_prompt, programmer_prompt, cases_prompt):
+        assert prompt.count("### Problem\nAdd two numbers.") == 1
+        assert "bugs" not in prompt and "x < 7" not in prompt, prompt
 
 
 def test_tests_of_a_fix_are_run_on_the_fix_and_the_reference():

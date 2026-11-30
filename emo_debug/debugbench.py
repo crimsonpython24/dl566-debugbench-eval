@@ -396,6 +396,20 @@ def evaluate_candidate(task, code, timeout=30):
     return run_lc(dict(spec, code=code), timeout=timeout)
 
 
+def starter_code(task):
+    spec = task["harness"]
+    if spec["kind"] == "design":
+        return f"class {spec['tests'][0]['ops'][0]}:\n"
+    parameters = "".join(
+        f", {name}: {spec['param_types'][name]}"
+        if spec["param_types"].get(name)
+        else f", {name}"
+        for name in spec["param_names"]
+    )
+    returns = f" -> {spec['return_type']}" if spec.get("return_type") else ""
+    return f"class Solution:\n    def {spec['method']}(self{parameters}){returns}:\n"
+
+
 def compact_json(value):
     return json.dumps(value, separators=(",", ":"))
 

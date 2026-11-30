@@ -221,8 +221,9 @@ def add_run_arguments(parser):
         help="tester_fixer: the model writes test cases, the Fixer sees them. "
         "oracle_tests_fixer: the Fixer sees what the buggy code does on the "
         "scoring tests (upper bound for the Tester). "
-        "planner_programmer_tester: the model writes a plan, fixes with the plan "
-        "in the prompt, then writes tests for its own fix (one pass, no repair)",
+        "planner_programmer_tester: the model plans a solution from the problem, "
+        "writes a program from the problem and the plan, then writes issues and "
+        "test cases for that program (one pass, no repair, no buggy code shown)",
     )
     parser.add_argument(
         "--backend",
@@ -251,7 +252,7 @@ def add_run_arguments(parser):
     parser.add_argument("--max-new-tokens", type=int, default=1024)
     parser.add_argument("--review-tokens", type=int, default=192)
     parser.add_argument("--tester-tokens", type=int, default=192)
-    parser.add_argument("--plan-tokens", type=int, default=256)
+    parser.add_argument("--plan-tokens", type=int, default=512)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
         "--no-demo", action="store_true", help="zero-shot (no worked example)"

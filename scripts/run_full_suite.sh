@@ -41,8 +41,7 @@ run oracle_tests_fixer  debugbench_test_oracle_tests_fixer_$TAG
 run oracle_tests_fixer  debugbench_test_oracle_tests_fixer_${TAG}_nodemo --no-demo
 run tester_fixer        debugbench_test_tester_fixer_$TAG
 run tester_fixer        debugbench_test_tester_fixer_${TAG}_nodemo       --no-demo --log-routing
-run planner_programmer_tester debugbench_test_planner_programmer_tester_$TAG
-run planner_programmer_tester debugbench_test_planner_programmer_tester_${TAG}_nodemo --no-demo --log-routing
+run planner_programmer_tester debugbench_test_planner_programmer_tester_$TAG --log-routing
 
 python run.py compare runs/* --out runs/comparison.md
 log "ALL DONE. Table: runs/comparison.md"

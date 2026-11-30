@@ -69,6 +69,7 @@ class Request:
 TOO_LONG = Completion("", "too_long", 0)
 OUT_OF_MEMORY = Completion("", "oom", 0)
 NO_PROGRAM = Completion("", "no_program", 0)
+FINISHES_WITHOUT_A_PROGRAM = ("too_long", "oom")
 FINISHES_WITHOUT_WRITTEN_TESTS = ("too_long", "no_program")
 
 
@@ -412,11 +413,14 @@ class GenerationRun:
         if isinstance(self.backend, OracleBackend):
             self.write_baseline_fixes()
             return
-        if self.todo:
+        if self.mode == PLANNER_PROGRAMMER_TESTER:
+            if self.todo:
+                self.plans = self.written_plans()
+                self.write_programs()
+            self.write_issues_and_tests_of_programs()
+        elif self.todo:
             self.run_first_role()
             self.write_fixes()
-        if self.mode == PLANNER_PROGRAMMER_TESTER:
-            self.write_tests_of_fixes()
 
     def write_baseline_fixes(self):
         code_field = (
@@ -443,8 +447,6 @@ class GenerationRun:
             self.reviews = self.written_reviews()
         elif self.mode == "tester_fixer":
             self.tests_written = self.written_tests()
-        elif self.mode == PLANNER_PROGRAMMER_TESTER:
-            self.plans = self.written_plans()
         elif self.mode == "oracle_tests_fixer":
             self.failure_reports = self.failure_reports_of_buggy_code()
             if self.demo:
@@ -471,11 +473,6 @@ class GenerationRun:
             return {
                 "test_result": self.failure_reports[task["task_id"]],
                 "demo_test_result": self.demo_failure_report,
-            }
-        if self.mode == PLANNER_PROGRAMMER_TESTER:
-            return {
-                "plan": self.plans[task["task_id"], sample]["plan"],
-                "demo_plan": demo_explanation,
             }
         return {}
 
@@ -584,14 +581,18 @@ class GenerationRun:
                     plan=prompts.extract_plan(completion.text),
                     raw=completion.text,
                     finish=completion.finish,
+                    prompt=request.prompt,
                     prompt_tokens=request.prompt_tokens,
                 )
                 plans[key_of(record)] = record
                 append_record(plans_file, record)
 
+            def planner_prompt(task, demo, max_question_chars):
+                return prompts.planner_prompt(task, max_question_chars)
+
             self.run_writer(
                 "planner",
-                prompts.planner_prompt,
+                planner_prompt,
                 self.settings.plan_tokens,
                 already_written=plans,
                 save=save_plan,
@@ -639,37 +640,151 @@ class GenerationRun:
             )
         return written_tests
 
-    def write_tests_of_fixes(self):
-        tasks_by_id = {task["task_id"]: task for task in self.tasks}
-        tested = {key_of(record) for record in read_jsonl(self.path_of(FIX_TESTS_FILE))}
-        with open(self.path_of(FIX_TESTS_FILE), "a") as tests_file:
+    def request_without_prompt(self, task, sample):
+        return Request(
+            task=task,
+            record={"task_id": task["task_id"], "sample": sample},
+            prompt=None,
+            prompt_tokens=0,
+            max_new_tokens=0,
+            seed=self.settings.seed + sample,
+            used_demo=False,
+        )
 
-            def save_tests(request, completion):
+    def write_programs(self):
+        with open(self.path_of(GENERATIONS_FILE), "a") as generations_file:
+
+            def save_program(request, completion):
+                program = ""
+                if completion.finish not in FINISHES_WITHOUT_A_PROGRAM:
+                    program = request.record["starter_code"] + prompts.extract_code(
+                        completion.text
+                    )
                 append_record(
-                    tests_file, self.record_of_written_tests(request, completion)
+                    generations_file,
+                    dict(
+                        request.record,
+                        code=program,
+                        completion=completion.text,
+                        finish=completion.finish,
+                        new_tokens=completion.new_tokens,
+                        prompt=request.prompt,
+                        prompt_tokens=request.prompt_tokens,
+                        used_demo=False,
+                    ),
                 )
 
             requests = []
+            for task, sample in self.todo:
+                plan = self.plans[task["task_id"], sample]["plan"]
+                starter_code = debugbench.starter_code(task)
+
+                def programmer_prompt(demo, max_question_chars):
+                    return prompts.programmer_prompt(
+                        task, plan, starter_code, max_question_chars
+                    )
+
+                request = self.fitted_request(
+                    task,
+                    sample,
+                    programmer_prompt,
+                    self.settings.max_new_tokens,
+                    MIN_NEW_TOKENS_FOR_A_FIX,
+                )
+                request.record.update(
+                    mode=self.mode,
+                    review=None,
+                    tests=None,
+                    plan=plan,
+                    starter_code=starter_code,
+                )
+                if request.prompt is None:
+                    save_program(request, TOO_LONG)
+                else:
+                    requests.append(request)
+            self.run_role_pass("programmer", requests, END_OF_FIXED_CODE, save_program)
+
+    def write_issues_and_tests_of_programs(self):
+        tasks_by_id = {task["task_id"]: task for task in self.tasks}
+        tested = {key_of(record) for record in read_jsonl(self.path_of(FIX_TESTS_FILE))}
+        programs = {}
+        issues_written = {}
+        with open(self.path_of(FIX_TESTS_FILE), "a") as tests_file:
+
+            def save_tests(request, completion):
+                record = self.record_of_written_tests(request, completion)
+                append_record(tests_file, dict(record, prompt=request.prompt))
+
+            def save_issues(request, completion):
+                issues_written[key_of(request.record)] = {
+                    "issues": prompts.extract_issues(completion.text),
+                    "issues_raw": completion.text,
+                    "issues_finish": completion.finish,
+                    "issues_prompt": request.prompt,
+                }
+
+            def tester_request(task, sample, prompt_with):
+                return self.fitted_request(
+                    task,
+                    sample,
+                    prompt_with,
+                    self.settings.tester_tokens,
+                    MIN_NEW_TOKENS_FOR_A_WRITTEN_SECTION,
+                )
+
+            issues_requests = []
             for generation in read_jsonl(self.path_of(GENERATIONS_FILE)):
                 task = tasks_by_id.get(generation["task_id"])
                 if task is None or key_of(generation) in tested:
                     continue
                 tested.add(key_of(generation))
-                code = generation.get("code") or ""
-                request = self.fitted_request(
-                    task,
-                    generation["sample"],
-                    functools.partial(prompts.tester_of_fix_prompt, task, code),
-                    self.settings.tester_tokens,
-                    MIN_NEW_TOKENS_FOR_A_WRITTEN_SECTION,
-                )
-                if not code.strip():
-                    save_tests(request, NO_PROGRAM)
-                elif request.prompt is None:
+                sample = generation["sample"]
+                program = generation.get("code") or ""
+                if not program.strip():
+                    save_tests(self.request_without_prompt(task, sample), NO_PROGRAM)
+                    continue
+                programs[key_of(generation)] = program
+
+                def issues_prompt(demo, max_question_chars, task=task, program=program):
+                    return prompts.tester_issues_prompt(
+                        task, program, max_question_chars
+                    )
+
+                request = tester_request(task, sample, issues_prompt)
+                if request.prompt is None:
                     save_tests(request, TOO_LONG)
                 else:
-                    requests.append(request)
-            self.run_role_pass("tester", requests, END_OF_WRITTEN_SECTION, save_tests)
+                    issues_requests.append(request)
+            self.run_role_pass(
+                "tester_issues", issues_requests, END_OF_WRITTEN_SECTION, save_issues
+            )
+
+            cases_requests = []
+            for issues_request in issues_requests:
+                task = issues_request.task
+                key = key_of(issues_request.record)
+                written = issues_written[key]
+
+                def cases_prompt(
+                    demo,
+                    max_question_chars,
+                    task=task,
+                    program=programs[key],
+                    issues=written["issues"],
+                ):
+                    return prompts.tester_cases_prompt(
+                        task, program, issues, max_question_chars
+                    )
+
+                request = tester_request(task, key[1], cases_prompt)
+                request.record.update(written)
+                if request.prompt is None:
+                    save_tests(request, TOO_LONG)
+                else:
+                    cases_requests.append(request)
+            self.run_role_pass(
+                "tester", cases_requests, END_OF_WRITTEN_SECTION, save_tests
+            )
 
     def run_writer(self, role, role_prompt, wanted_new_tokens, already_written, save):
         requests = []
@@ -750,8 +865,6 @@ class GenerationRun:
                     review=hints.get("review"),
                     tests=hints.get("tests", hints.get("test_result")),
                 )
-                if "plan" in hints:
-                    request.record["plan"] = hints["plan"]
                 if request.prompt is None:
                     append_record(
                         generations_file,
@@ -765,5 +878,4 @@ class GenerationRun:
                     )
                 else:
                     requests.append(request)
-            role = "programmer" if self.mode == PLANNER_PROGRAMMER_TESTER else "fixer"
-            self.run_role_pass(role, requests, END_OF_FIXED_CODE, save_fix)
+            self.run_role_pass("fixer", requests, END_OF_FIXED_CODE, save_fix)

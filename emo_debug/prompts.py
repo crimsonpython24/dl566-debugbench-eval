@@ -4,14 +4,24 @@ HEADER = (
     "Below is a programming problem and a {lang} solution that contains bugs. "
     "{task}\n\n"
 )
-SOLUTION_HEADER = "Below is a programming problem and a {lang} solution. {task}\n\n"
+PLANNER_HEADER = (
+    "Below is a programming problem. A plan for solving it follows: the algorithm, "
+    "the edge cases, and the expected time and space complexity.\n\n"
+)
+PROGRAMMER_HEADER = (
+    "Below is a programming problem, a plan for solving it, and a {lang} solution "
+    "that follows the plan.\n\n"
+)
+TESTER_HEADER = (
+    "Below is a programming problem and a {lang} solution. The issues found in the "
+    "solution follow, then additional test cases that check it.\n\n"
+)
 FIX_TASK = "The corrected solution follows, with the complete fixed code."
 REVIEW_TASK = "A code review explaining the bugs follows."
 TEST_TASK = "Additional test cases for the problem follow."
-PLAN_TASK = "A step-by-step plan for fixing the bugs follows."
-CHECK_TASK = "Additional test cases that check the solution follow."
 REVIEW_TITLE = "Review"
 PLAN_TITLE = "Plan"
+ISSUES_TITLE = "Issues"
 TESTS_TITLE = "Additional test cases"
 RESULT_TITLE = "Test result"
 
@@ -70,15 +80,12 @@ def fixer_doc(
     tests=None,
     test_result=None,
     examples_shown=2,
-    plan=None,
 ):
     document = document_up_to_buggy_code(
         task, FIX_TASK, max_question_chars, examples_shown
     )
     if review is not None:
         document += text_section(REVIEW_TITLE, review)
-    if plan is not None:
-        document += text_section(PLAN_TITLE, plan)
     if tests:
         document += text_section(TESTS_TITLE, tests)
     if test_result:
@@ -100,24 +107,6 @@ def reviewer_doc(task, max_question_chars=None):
     )
 
 
-def planner_doc(task, max_question_chars=None):
-    return (
-        document_up_to_buggy_code(task, PLAN_TASK, max_question_chars)
-        + f"### {PLAN_TITLE}\n"
-    )
-
-
-def tester_of_fix_doc(task, code, max_question_chars=None, examples_shown=2):
-    language = task["language"]
-    return (
-        SOLUTION_HEADER.format(lang=LANG_NAME[language], task=CHECK_TASK)
-        + problem_block(task, max_question_chars, examples_shown)
-        + "\n\n"
-        + code_block("Solution", code, language)
-        + f"### {TESTS_TITLE}\nInput:"
-    )
-
-
 def demo_written_test(demo):
     examples = (demo or {}).get("examples") or []
     if len(examples) < 2:
@@ -136,8 +125,6 @@ def fixer_prompt(
     demo_tests=None,
     test_result=None,
     demo_test_result=None,
-    plan=None,
-    demo_plan=None,
 ):
     worked_example = ""
     if demo is not None:
@@ -148,7 +135,6 @@ def fixer_prompt(
                 tests=demo_tests,
                 test_result=demo_test_result,
                 examples_shown=1 if demo_tests else 2,
-                plan=demo_plan,
             )
             + demo["reference_code"].strip("\n")
             + "\n```\n\n\n"
@@ -159,7 +145,6 @@ def fixer_prompt(
         max_question_chars=max_question_chars,
         tests=tests,
         test_result=test_result,
-        plan=plan,
     )
 
 
@@ -180,22 +165,42 @@ def reviewer_prompt(task, demo=None, max_question_chars=None):
     return worked_example + reviewer_doc(task, max_question_chars=max_question_chars)
 
 
-def planner_prompt(task, demo=None, max_question_chars=None):
-    # DebugBench has no reference plans, so the Planner gets no worked example.
-    return planner_doc(task, max_question_chars=max_question_chars)
+def planner_prompt(task, max_question_chars=None):
+    return (
+        PLANNER_HEADER
+        + problem_block(task, max_question_chars)
+        + f"\n\n### {PLAN_TITLE}\n"
+    )
 
 
-def tester_of_fix_prompt(task, code, demo=None, max_question_chars=None):
-    worked_example = ""
-    demo_test = demo_written_test(demo)
-    if demo_test is not None:
-        worked_example = (
-            tester_of_fix_doc(demo, demo["reference_code"], examples_shown=1)
-            + demo_test[len("Input:") :]
-            + "\n\n\n"
-        )
-    return worked_example + tester_of_fix_doc(
-        task, code, max_question_chars=max_question_chars
+def programmer_prompt(task, plan, starter_code, max_question_chars=None):
+    language = task["language"]
+    return (
+        PROGRAMMER_HEADER.format(lang=LANG_NAME[language])
+        + problem_block(task, max_question_chars)
+        + "\n\n"
+        + text_section(PLAN_TITLE, plan)
+        + f"### Solution\n```{FENCE[language]}\n"
+        + starter_code
+    )
+
+
+def tester_issues_prompt(task, program, max_question_chars=None):
+    language = task["language"]
+    return (
+        TESTER_HEADER.format(lang=LANG_NAME[language])
+        + problem_block(task, max_question_chars)
+        + "\n\n"
+        + code_block("Solution", program, language)
+        + f"### {ISSUES_TITLE}\n"
+    )
+
+
+def tester_cases_prompt(task, program, issues, max_question_chars=None):
+    return (
+        tester_issues_prompt(task, program, max_question_chars)
+        + issues.strip()
+        + f"\n\n### {TESTS_TITLE}\nInput:"
     )
 
 
@@ -208,6 +213,10 @@ def extract_review(completion):
 
 
 def extract_plan(completion):
+    return extract_review(completion)
+
+
+def extract_issues(completion):
     return extract_review(completion)
 
 
