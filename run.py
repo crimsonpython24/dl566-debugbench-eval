@@ -27,6 +27,7 @@ SETTINGS_THAT_DEFINE_A_RUN = (
     "max_new_tokens",
     "review_tokens",
     "tester_tokens",
+    "plan_tokens",
     "no_demo",
     "demo_id",
     "seed",
@@ -34,7 +35,7 @@ SETTINGS_THAT_DEFINE_A_RUN = (
     "category",
     "dtype",
 )
-SETTINGS_ADDED_AFTER_THE_FIRST_RUNS = ("tester_tokens",)
+SETTINGS_ADDED_AFTER_THE_FIRST_RUNS = ("tester_tokens", "plan_tokens")
 PATH_ARGUMENTS = ("data_dir", "runs_dir", "hf_cache", "debugbench_json")
 
 
@@ -215,10 +216,13 @@ def add_run_arguments(parser):
             "oracle_review_fixer",
             "tester_fixer",
             "oracle_tests_fixer",
+            generate.PLANNER_PROGRAMMER_TESTER,
         ],
         help="tester_fixer: the model writes test cases, the Fixer sees them. "
         "oracle_tests_fixer: the Fixer sees what the buggy code does on the "
-        "scoring tests (upper bound for the Tester)",
+        "scoring tests (upper bound for the Tester). "
+        "planner_programmer_tester: the model writes a plan, fixes with the plan "
+        "in the prompt, then writes tests for its own fix (one pass, no repair)",
     )
     parser.add_argument(
         "--backend",
@@ -247,6 +251,7 @@ def add_run_arguments(parser):
     parser.add_argument("--max-new-tokens", type=int, default=1024)
     parser.add_argument("--review-tokens", type=int, default=192)
     parser.add_argument("--tester-tokens", type=int, default=192)
+    parser.add_argument("--plan-tokens", type=int, default=256)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
         "--no-demo", action="store_true", help="zero-shot (no worked example)"

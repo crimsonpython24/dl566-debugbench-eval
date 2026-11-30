@@ -12,6 +12,7 @@ from emo_debug.debugbench import (
     evaluate_candidate,
     failure_report,
     parse_written_tests,
+    score_tests_of_fix,
     score_written_tests,
 )
 from emo_debug.execute import run_lc, run_limited
@@ -293,6 +294,65 @@ def test_tester_prompts_keep_other_modes_unchanged():
         prompts.extract_tests(" a = 1\nOutput: 2\n\n\nmore")
         == "Input: a = 1\nOutput: 2"
     )
+
+
+def test_planner_programmer_tester_prompts():
+    task = dict(ADDITION_TASK, language="python3", question="Add two numbers.")
+    demo = dict(task, bug_explanation="The sum is dropped for large x.")
+
+    planner_prompt = prompts.planner_prompt(task, demo)
+    assert planner_prompt.endswith("### Buggy code\n```python\n" + task[
+        "buggy_code"
+    ].strip("\n") + "\n```\n\n### Plan\n"), planner_prompt
+    assert planner_prompt.count("### Problem") == 1
+    assert prompts.extract_plan("1. Keep the sum.\n\n### Fixed code") == (
+        "1. Keep the sum."
+    )
+
+    programmer_prompt = prompts.fixer_prompt(
+        task, demo, plan="1. Keep the sum.", demo_plan=demo["bug_explanation"]
+    )
+    assert programmer_prompt.count("### Plan\n") == 2
+    assert programmer_prompt.endswith(
+        "### Plan\n1. Keep the sum.\n\n### Fixed code\n```python\n"
+    ), programmer_prompt
+    assert "### Plan" not in prompts.fixer_prompt(task, demo)
+
+    fix = "class Solution:\n    def add(self, x, y):\n        return x + y\n"
+    tester_prompt = prompts.tester_of_fix_prompt(task, fix, demo)
+    assert tester_prompt.endswith(
+        "### Solution\n```python\n" + fix.strip("\n") + "\n```\n\n"
+        "### Additional test cases\nInput:"
+    ), tester_prompt
+    assert "contains bugs" not in tester_prompt
+    assert "x < 7" not in tester_prompt
+    assert tester_prompt.count("Input: a = 5, b = 5\nOutput: 10") == 2
+    assert tester_prompt.count("### Examples\nInput: a = 1") == 2
+
+
+def test_tests_of_a_fix_are_run_on_the_fix_and_the_reference():
+    tests = [
+        {"args": {"x": 9, "y": 1}, "expected": 10},
+        {"args": {"x": 2, "y": 2}, "expected": 5},
+        {"args": {"x": 2, "y": 3}, "expected": 5},
+        {"args": {"x": "s", "y": 1}, "expected": 1},
+    ]
+    fix_that_adds_one = (
+        "class Solution:\n    def add(self, x, y):\n        return x + y + 1\n"
+    )
+    assert score_tests_of_fix(ADDITION_TASK, tests, fix_that_adds_one) == {
+        "written": 4,
+        "valid": 2,
+        "wrong_expected": 1,
+        "bad_input": 1,
+        "fix_passes": 1,
+        "valid_fix_passes": 0,
+    }
+    scores = score_tests_of_fix(ADDITION_TASK, tests, ADDITION_TASK["reference_code"])
+    assert (scores["fix_passes"], scores["valid_fix_passes"]) == (2, 2), scores
+    scores = score_tests_of_fix(ADDITION_TASK, tests, ADDITION_THAT_DOES_NOT_COMPILE)
+    assert (scores["valid"], scores["fix_passes"]) == (2, 0), scores
+    assert score_tests_of_fix(ADDITION_TASK, [], fix_that_adds_one)["written"] == 0
 
 
 if __name__ == "__main__":

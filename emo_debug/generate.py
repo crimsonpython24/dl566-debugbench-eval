@@ -9,7 +9,9 @@ from typing import NamedTuple
 from . import debugbench, prompts
 from .execute import parallel_map
 from .run_files import (
+    FIX_TESTS_FILE,
     GENERATIONS_FILE,
+    PLANS_FILE,
     REVIEWS_FILE,
     ROUTING_FILE,
     TESTS_FILE,
@@ -34,6 +36,7 @@ TINY_RANDOM_CONFIG = {
 EMO_MOE_BLOCK = "EmoSparseMoeBlock"
 MOE_BLOCKS = (EMO_MOE_BLOCK, "OlmoeSparseMoeBlock")
 DEFAULT_CONTEXT_TOKENS = 4096
+PLANNER_PROGRAMMER_TESTER = "planner_programmer_tester"
 CPU_MEMORY_FOR_OFFLOADED_WEIGHTS = "200GiB"
 
 QUESTION_CHAR_LIMITS_TRIED = (None, 3000, 1500, 600)
@@ -65,6 +68,8 @@ class Request:
 
 TOO_LONG = Completion("", "too_long", 0)
 OUT_OF_MEMORY = Completion("", "oom", 0)
+NO_PROGRAM = Completion("", "no_program", 0)
+FINISHES_WITHOUT_WRITTEN_TESTS = ("too_long", "no_program")
 
 
 def needs_remote_code(model_id):
@@ -377,13 +382,20 @@ class GenerationRun:
         self.tests_written = {}
         self.failure_reports = {}
         self.demo_failure_report = None
+        self.plans = {}
 
     def path_of(self, file_name):
         return os.path.join(self.run_dir, file_name)
 
     def run(self):
         os.makedirs(self.run_dir, exist_ok=True)
-        for file_name in (GENERATIONS_FILE, REVIEWS_FILE, TESTS_FILE):
+        for file_name in (
+            GENERATIONS_FILE,
+            REVIEWS_FILE,
+            TESTS_FILE,
+            PLANS_FILE,
+            FIX_TESTS_FILE,
+        ):
             drop_partial_last_line(self.path_of(file_name))
         done = {key_of(record) for record in read_jsonl(self.path_of(GENERATIONS_FILE))}
         self.todo = [
@@ -397,13 +409,14 @@ class GenerationRun:
             f"{len(self.todo)} to do, {len(done)} already done",
             flush=True,
         )
-        if not self.todo:
-            return
         if isinstance(self.backend, OracleBackend):
             self.write_baseline_fixes()
             return
-        self.run_first_role()
-        self.write_fixes()
+        if self.todo:
+            self.run_first_role()
+            self.write_fixes()
+        if self.mode == PLANNER_PROGRAMMER_TESTER:
+            self.write_tests_of_fixes()
 
     def write_baseline_fixes(self):
         code_field = (
@@ -430,6 +443,8 @@ class GenerationRun:
             self.reviews = self.written_reviews()
         elif self.mode == "tester_fixer":
             self.tests_written = self.written_tests()
+        elif self.mode == PLANNER_PROGRAMMER_TESTER:
+            self.plans = self.written_plans()
         elif self.mode == "oracle_tests_fixer":
             self.failure_reports = self.failure_reports_of_buggy_code()
             if self.demo:
@@ -456,6 +471,11 @@ class GenerationRun:
             return {
                 "test_result": self.failure_reports[task["task_id"]],
                 "demo_test_result": self.demo_failure_report,
+            }
+        if self.mode == PLANNER_PROGRAMMER_TESTER:
+            return {
+                "plan": self.plans[task["task_id"], sample]["plan"],
+                "demo_plan": demo_explanation,
             }
         return {}
 
@@ -552,6 +572,53 @@ class GenerationRun:
             )
         return reviews
 
+    def written_plans(self):
+        plans = {
+            key_of(record): record for record in read_jsonl(self.path_of(PLANS_FILE))
+        }
+        with open(self.path_of(PLANS_FILE), "a") as plans_file:
+
+            def save_plan(request, completion):
+                record = dict(
+                    request.record,
+                    plan=prompts.extract_plan(completion.text),
+                    raw=completion.text,
+                    finish=completion.finish,
+                    prompt_tokens=request.prompt_tokens,
+                )
+                plans[key_of(record)] = record
+                append_record(plans_file, record)
+
+            self.run_writer(
+                "planner",
+                prompts.planner_prompt,
+                self.settings.plan_tokens,
+                already_written=plans,
+                save=save_plan,
+            )
+        return plans
+
+    def record_of_written_tests(self, request, completion):
+        written_text = (
+            ""
+            if completion.finish in FINISHES_WITHOUT_WRITTEN_TESTS
+            else prompts.extract_tests(completion.text)
+        )
+        tests, counts = debugbench.parse_written_tests(
+            request.task, written_text, truncated=completion.finish == "length"
+        )
+        return dict(
+            request.record,
+            tests=tests,
+            text="\n\n".join(
+                debugbench.render_test(request.task["harness"], test) for test in tests
+            ),
+            counts=counts,
+            raw=completion.text,
+            finish=completion.finish,
+            prompt_tokens=request.prompt_tokens,
+        )
+
     def written_tests(self):
         written_tests = {
             key_of(record): record for record in read_jsonl(self.path_of(TESTS_FILE))
@@ -559,26 +626,7 @@ class GenerationRun:
         with open(self.path_of(TESTS_FILE), "a") as tests_file:
 
             def save_tests(request, completion):
-                written_text = (
-                    ""
-                    if completion.finish == "too_long"
-                    else prompts.extract_tests(completion.text)
-                )
-                tests, counts = debugbench.parse_written_tests(
-                    request.task, written_text, truncated=completion.finish == "length"
-                )
-                record = dict(
-                    request.record,
-                    tests=tests,
-                    text="\n\n".join(
-                        debugbench.render_test(request.task["harness"], test)
-                        for test in tests
-                    ),
-                    counts=counts,
-                    raw=completion.text,
-                    finish=completion.finish,
-                    prompt_tokens=request.prompt_tokens,
-                )
+                record = self.record_of_written_tests(request, completion)
                 written_tests[key_of(record)] = record
                 append_record(tests_file, record)
 
@@ -590,6 +638,38 @@ class GenerationRun:
                 save=save_tests,
             )
         return written_tests
+
+    def write_tests_of_fixes(self):
+        tasks_by_id = {task["task_id"]: task for task in self.tasks}
+        tested = {key_of(record) for record in read_jsonl(self.path_of(FIX_TESTS_FILE))}
+        with open(self.path_of(FIX_TESTS_FILE), "a") as tests_file:
+
+            def save_tests(request, completion):
+                append_record(
+                    tests_file, self.record_of_written_tests(request, completion)
+                )
+
+            requests = []
+            for generation in read_jsonl(self.path_of(GENERATIONS_FILE)):
+                task = tasks_by_id.get(generation["task_id"])
+                if task is None or key_of(generation) in tested:
+                    continue
+                tested.add(key_of(generation))
+                code = generation.get("code") or ""
+                request = self.fitted_request(
+                    task,
+                    generation["sample"],
+                    functools.partial(prompts.tester_of_fix_prompt, task, code),
+                    self.settings.tester_tokens,
+                    MIN_NEW_TOKENS_FOR_A_WRITTEN_SECTION,
+                )
+                if not code.strip():
+                    save_tests(request, NO_PROGRAM)
+                elif request.prompt is None:
+                    save_tests(request, TOO_LONG)
+                else:
+                    requests.append(request)
+            self.run_role_pass("tester", requests, END_OF_WRITTEN_SECTION, save_tests)
 
     def run_writer(self, role, role_prompt, wanted_new_tokens, already_written, save):
         requests = []
@@ -670,6 +750,8 @@ class GenerationRun:
                     review=hints.get("review"),
                     tests=hints.get("tests", hints.get("test_result")),
                 )
+                if "plan" in hints:
+                    request.record["plan"] = hints["plan"]
                 if request.prompt is None:
                     append_record(
                         generations_file,
@@ -683,4 +765,5 @@ class GenerationRun:
                     )
                 else:
                     requests.append(request)
-            self.run_role_pass("fixer", requests, END_OF_FIXED_CODE, save_fix)
+            role = "programmer" if self.mode == PLANNER_PROGRAMMER_TESTER else "fixer"
+            self.run_role_pass(role, requests, END_OF_FIXED_CODE, save_fix)

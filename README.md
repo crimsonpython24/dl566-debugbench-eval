@@ -9,6 +9,7 @@ Modes (`--mode`):
 - `oracle_review_fixer`: the Fixer gets the dataset's `bug_explanation` instead.
 - `tester_fixer`: the model writes extra tests, then fixes with them in the prompt.
 - `oracle_tests_fixer`: the Fixer gets the first failing test and what the buggy code did on it.
+- `planner_programmer_tester`: the model writes a plan, fixes with the plan in the prompt, then writes tests for its own fix. One pass with no repair, so the tests do not change the fix.
 
 `--backend reference` and `--backend identity` check the harness. They must score 100% and 0%.
 
@@ -19,7 +20,7 @@ Needs Python 3.9+, about 31 GB of free GPU memory (less works with `--max-gpu-me
 ```bash
 bash scripts/setup.sh && source .venv/bin/activate
 python check_env.py              # must end in READY
-python tests/test_harness.py     # 15 PASS
+python tests/test_harness.py     # 17 PASS
 bash scripts/selftest.sh         # 5 min, tiny random model, no 54 GB download
 ```
 
@@ -33,9 +34,9 @@ bash scripts/run_suite.sh                                          # baselines +
 MODEL=tiny-random LIMIT=6 PREP_LIMIT=15 bash scripts/run_suite.sh  # dry run into data_dryrun/, runs_dryrun/
 ```
 
-`run.py` also has `prepare`, `generate`, `evaluate` and `compare` (see `--help`). Every step resumes where it stopped. `scripts/run_full_suite.sh` runs all nine model rows, OLMoE by default; set `MODEL`, `TAG` and `MAX_GPU_MEM` for EMO. `scripts/run_tester_rows.sh` runs only the Tester rows.
+`run.py` also has `prepare`, `generate`, `evaluate` and `compare` (see `--help`). Every step resumes where it stopped. `scripts/run_full_suite.sh` runs all eleven model rows, OLMoE by default; set `MODEL`, `TAG` and `MAX_GPU_MEM` for EMO. `scripts/run_tester_rows.sh` runs only the Tester rows.
 
-Results land in `runs/<name>/`: `generations.jsonl`, `results.jsonl`, `report.md`, `summary.json` and, by mode, `reviews.jsonl`, `tests.jsonl`, `test_scores.jsonl`, `routing.jsonl`.
+Results land in `runs/<name>/`: `generations.jsonl`, `results.jsonl`, `report.md`, `summary.json` and, by mode, `reviews.jsonl`, `tests.jsonl`, `test_scores.jsonl`, `plans.jsonl`, `fix_tests.jsonl`, `fix_test_scores.jsonl`, `routing.jsonl`.
 
 ## Notes
 
@@ -45,5 +46,6 @@ Results land in `runs/<name>/`: `generations.jsonl`, `results.jsonl`, `report.md
 - The tests are weaker than LeetCode's hidden ones (about 2.4 per task, two shown in the prompt). Report results as "local example tests".
 - Comparison follows LeetCode: `true` is not `1`, an integer answer needs an integer, floats match within 1e-5.
 - At most 3 new Tester tests reach the Fixer, wrong ones included. `evaluate` judges them afterwards.
+- In `planner_programmer_tester` the Planner gets no worked example (DebugBench has no reference plans) and its length is set by `--plan-tokens`. The Tester sees the problem and the fix, not the buggy code or the plan. `evaluate` runs its tests on the fix and on the reference, and the report compares the Tester's verdict with the scoring tests.
 - Generated code runs as your user, with resource limits but no sandbox. Use a throwaway VM.
 - Python only. Problems needing custom classes beyond lists and trees are skipped.

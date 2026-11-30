@@ -8,6 +8,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from . import debugbench
 from .run_files import (
     CONFIG_FILE,
+    FIX_TEST_SCORES_FILE,
+    FIX_TESTS_FILE,
     GENERATIONS_FILE,
     REPORT_FILE,
     RESULTS_FILE,
@@ -32,6 +34,22 @@ WRITTEN_TEST_COUNTS = (
     "repeated",
     "over_cap",
 ) + WRITTEN_TEST_SCORES
+TESTS_OF_FIX_SCORES = (
+    "written",
+    "valid",
+    "wrong_expected",
+    "bad_input",
+    "fix_passes",
+    "valid_fix_passes",
+)
+TESTS_OF_FIX_COUNTS = (
+    "blocks",
+    "unparsed",
+    "copied",
+    "repeated",
+    "over_cap",
+) + TESTS_OF_FIX_SCORES
+TESTER_VERDICTS = ("accepts", "rejects", "no_verdict")
 
 
 def lines_without_trailing_spaces_or_blanks(code):
@@ -146,6 +164,7 @@ def evaluate_run(run_dir, tasks_by_id, workers=8):
             flush=True,
         )
     score_tester(run_dir, tasks_by_id, workers)
+    score_tester_of_fixes(run_dir, tasks_by_id, workers)
 
 
 def score_tester(run_dir, tasks_by_id, workers=8):
@@ -188,6 +207,92 @@ def score_tester(run_dir, tasks_by_id, workers=8):
     ) as executor:
         for scores in executor.map(scores_of, to_judge):
             append_record(scores_file, scores)
+
+
+def score_tester_of_fixes(run_dir, tasks_by_id, workers=8):
+    written_test_sets = read_jsonl(os.path.join(run_dir, FIX_TESTS_FILE))
+    if not written_test_sets:
+        return
+    scores_path = os.path.join(run_dir, FIX_TEST_SCORES_FILE)
+    drop_partial_last_line(scores_path)
+    judged = {key_of(scores) for scores in read_jsonl(scores_path)}
+    to_judge = [
+        test_set for test_set in written_test_sets if key_of(test_set) not in judged
+    ]
+    fix_code_by_key = {
+        key_of(generation): generation.get("code") or ""
+        for generation in read_jsonl(os.path.join(run_dir, GENERATIONS_FILE))
+    }
+    print(
+        f"[eval] tester of fixes: {len(to_judge)} test sets to judge "
+        f"({len(judged)} already judged)",
+        flush=True,
+    )
+
+    def scores_of(test_set):
+        scores = {"task_id": test_set["task_id"], "sample": test_set["sample"]}
+        try:
+            scores.update(
+                debugbench.score_tests_of_fix(
+                    tasks_by_id[test_set["task_id"]],
+                    test_set["tests"],
+                    fix_code_by_key[key_of(test_set)],
+                )
+            )
+        except Exception as error:
+            scores.update(dict.fromkeys(TESTS_OF_FIX_SCORES, 0))
+            scores.update(written=len(test_set["tests"]), error=error_text(error))
+        return scores
+
+    with open(scores_path, "a") as scores_file, ThreadPoolExecutor(
+        max_workers=max(1, workers)
+    ) as executor:
+        for scores in executor.map(scores_of, to_judge):
+            append_record(scores_file, scores)
+
+
+def tester_verdict(scores):
+    if not scores.get("written"):
+        return "no_verdict"
+    return "accepts" if scores["fix_passes"] == scores["written"] else "rejects"
+
+
+def tester_of_fixes_summary(run_dir):
+    written_test_sets = read_jsonl(os.path.join(run_dir, FIX_TESTS_FILE))
+    if not written_test_sets:
+        return None
+    scores_by_key = {
+        key_of(scores): scores
+        for scores in read_jsonl(os.path.join(run_dir, FIX_TEST_SCORES_FILE))
+    }
+    fix_passed_by_key = {
+        key_of(result): bool(result.get("passed"))
+        for result in read_jsonl(os.path.join(run_dir, RESULTS_FILE))
+    }
+    tests = collections.Counter()
+    prompts = collections.Counter()
+    verdicts = {
+        verdict: {"fix_passes": 0, "fix_fails": 0} for verdict in TESTER_VERDICTS
+    }
+    for test_set in written_test_sets:
+        scores = scores_by_key.get(key_of(test_set), {})
+        tests.update(test_set.get("counts") or {})
+        for name in TESTS_OF_FIX_SCORES:
+            tests[name] += scores.get(name, 0)
+        prompts["all"] += 1
+        prompts["no_program"] += test_set.get("finish") == "no_program"
+        prompts["with_new_test"] += bool(test_set["tests"])
+        prompts["with_valid_test"] += scores.get("valid", 0) > 0
+        if key_of(test_set) in fix_passed_by_key:
+            fix_passed = fix_passed_by_key[key_of(test_set)]
+            verdicts[tester_verdict(scores)][
+                "fix_passes" if fix_passed else "fix_fails"
+            ] += 1
+    return {
+        "tests": {name: tests.get(name, 0) for name in TESTS_OF_FIX_COUNTS},
+        "prompts": dict(prompts),
+        "verdicts": verdicts,
+    }
 
 
 def tester_summary(run_dir, tasks_by_id):
@@ -283,9 +388,23 @@ def summarize(run_dir, tasks_by_id):
         summary["review_empty_rate"] = round(
             100 * sum(not review.strip() for review in reviews) / len(reviews), 2
         )
+    plans = [
+        generations[key_of(result)].get("plan")
+        for result in results
+        if key_of(result) in generations
+    ]
+    plans = [plan for plan in plans if plan is not None]
+    if plans:
+        summary["plan_mean_chars"] = round(sum(map(len, plans)) / len(plans), 1)
+        summary["plan_empty_rate"] = round(
+            100 * sum(not plan.strip() for plan in plans) / len(plans), 2
+        )
     tester = tester_summary(run_dir, tasks_by_id)
     if tester:
         summary["tester"] = tester
+    tester_of_fixes = tester_of_fixes_summary(run_dir)
+    if tester_of_fixes:
+        summary["tester_of_fixes"] = tester_of_fixes
     summary["breakdowns"] = {}
     for field in BREAKDOWN_FIELDS:
         task_ids_by_value = collections.defaultdict(list)
@@ -360,6 +479,77 @@ def tester_section_lines(tester):
     )
 
 
+def tester_of_fixes_section_lines(tester):
+    tests, prompts, verdicts = tester["tests"], tester["prompts"], tester["verdicts"]
+    return (
+        [
+            "## Tester (after the fix)",
+            "",
+            "The Tester wrote these tests for the Programmer's fix. Nothing was "
+            "repaired afterwards, so they do not change pass@1. Their expected "
+            "outputs are predictions, judged here with the reference solution.",
+            "",
+        ]
+        + table_lines(
+            ("test blocks written", "count"),
+            [
+                ("all", tests["blocks"]),
+                ("copy of an example shown in the prompt", tests["copied"]),
+                ("not parseable as a test", tests["unparsed"]),
+                (
+                    "repeat of an earlier block, or past the 3-test cap",
+                    tests["repeated"] + tests["over_cap"],
+                ),
+                ("**new tests kept**", f"**{tests['written']}**"),
+                ("... expected output correct", tests["valid"]),
+                ("... expected output wrong", tests["wrong_expected"]),
+                ("... reference crashes on the input", tests["bad_input"]),
+                ("... the fix passes, as written", tests["fix_passes"]),
+                (
+                    "... expected output correct and the fix passes",
+                    tests["valid_fix_passes"],
+                ),
+            ],
+        )
+        + [""]
+        + table_lines(
+            ("Tester prompts", "count"),
+            [
+                ("all", prompts["all"]),
+                ("no program to test", prompts["no_program"]),
+                ("with at least one new test", prompts["with_new_test"]),
+                ("with at least one correct new test", prompts["with_valid_test"]),
+            ],
+        )
+        + [""]
+        + table_lines(
+            (
+                "Tester's verdict on the fix",
+                "fix passes the scoring tests",
+                "fix fails them",
+            ),
+            [
+                (
+                    "accepts (the fix passes every new test)",
+                    verdicts["accepts"]["fix_passes"],
+                    verdicts["accepts"]["fix_fails"],
+                ),
+                (
+                    "rejects (the fix fails a new test)",
+                    verdicts["rejects"]["fix_passes"],
+                    verdicts["rejects"]["fix_fails"],
+                ),
+                (
+                    "none (no new test)",
+                    verdicts["no_verdict"]["fix_passes"],
+                    verdicts["no_verdict"]["fix_fails"],
+                ),
+            ],
+        )
+        + [""]
+    )
+
+
 def render_markdown(summary):
     config = summary["config"]
     metrics = [
@@ -374,6 +564,8 @@ def render_markdown(summary):
         metrics.append(
             ("mean review length (chars)", f"{summary['review_mean_chars']:.0f}")
         )
+    if "plan_mean_chars" in summary:
+        metrics.append(("mean plan length (chars)", f"{summary['plan_mean_chars']:.0f}"))
     outcome_counts = ", ".join(
         f"{status} {count}" for status, count in summary["status_counts"].items()
     )
@@ -392,6 +584,8 @@ def render_markdown(summary):
     lines += ["", f"**Outcome counts:** {outcome_counts}", ""]
     if "tester" in summary:
         lines += tester_section_lines(summary["tester"])
+    if "tester_of_fixes" in summary:
+        lines += tester_of_fixes_section_lines(summary["tester_of_fixes"])
     for field, pass_rates_by_value in summary["breakdowns"].items():
         lines += [f"## By {field}", ""]
         lines += table_lines(

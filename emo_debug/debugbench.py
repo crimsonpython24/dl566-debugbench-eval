@@ -519,6 +519,49 @@ def parse_written_tests(task, written_text, truncated=False):
     return tests, counts
 
 
+def kinds_of_written_tests(task, tests):
+    reference_outcomes = run_lc(
+        dict(task["harness"], tests=tests, code=task["reference_code"])
+    ).get("tests", [])
+    kinds = []
+    for test_index in range(len(tests)):
+        outcome = (
+            reference_outcomes[test_index]
+            if test_index < len(reference_outcomes)
+            else {}
+        )
+        if outcome.get("ok"):
+            kinds.append("valid")
+        elif outcome.get("error") == "wrong_answer":
+            kinds.append("wrong_expected")
+        else:
+            kinds.append("bad_input")
+    return kinds
+
+
+def score_tests_of_fix(task, tests, fix_code):
+    scores = {
+        "written": len(tests),
+        "valid": 0,
+        "wrong_expected": 0,
+        "bad_input": 0,
+        "fix_passes": 0,
+        "valid_fix_passes": 0,
+    }
+    spec = task.get("harness")
+    if not tests or not spec:
+        return scores
+    fix_outcomes = run_lc(dict(spec, tests=tests, code=fix_code)).get("tests") or []
+    for test_index, kind in enumerate(kinds_of_written_tests(task, tests)):
+        fix_passes = test_index < len(fix_outcomes) and bool(
+            fix_outcomes[test_index].get("ok")
+        )
+        scores[kind] += 1
+        scores["fix_passes"] += fix_passes
+        scores["valid_fix_passes"] += fix_passes and kind == "valid"
+    return scores
+
+
 def score_written_tests(task, tests):
     scores = {
         "written": len(tests),
@@ -530,22 +573,12 @@ def score_written_tests(task, tests):
     spec = task.get("harness")
     if not tests or not spec:
         return scores
-    reference_outcomes = run_lc(
-        dict(spec, tests=tests, code=task["reference_code"])
-    ).get("tests", [])
     valid_tests = []
-    for test_index, test in enumerate(tests):
-        outcome = (
-            reference_outcomes[test_index]
-            if test_index < len(reference_outcomes)
-            else {}
-        )
-        if outcome.get("ok"):
+    for test, kind in zip(tests, kinds_of_written_tests(task, tests)):
+        if kind == "valid":
             valid_tests.append(test)
-        elif outcome.get("error") == "wrong_answer":
-            scores["wrong_expected"] += 1
         else:
-            scores["bad_input"] += 1
+            scores[kind] += 1
     scores["valid"] = len(valid_tests)
     if valid_tests:
         buggy_result = run_lc(dict(spec, tests=valid_tests, code=task["buggy_code"]))
